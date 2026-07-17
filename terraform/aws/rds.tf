@@ -1,7 +1,9 @@
 resource "aws_rds_cluster" "app1-rds-cluster" {
   cluster_identifier      = "app1-rds-cluster"
   allocated_storage       = 10
-  backup_retention_period = 0
+  # Increase backup retention to retain backups for incident response and recovery
+  # Default of 1 day is often insufficient; set to 7 days as a reasonable minimum
+  backup_retention_period = 7
   tags = {
     git_commit           = "079fe74f6b96d887c245664fbd8cf676c92f20e5"
     git_file             = "terraform/aws/rds.tf"
@@ -17,7 +19,8 @@ resource "aws_rds_cluster" "app1-rds-cluster" {
 resource "aws_rds_cluster" "app2-rds-cluster" {
   cluster_identifier      = "app2-rds-cluster"
   allocated_storage       = 10
-  backup_retention_period = 1
+  # Increase backup retention to a safer default
+  backup_retention_period = 7
   tags = {
     git_commit           = "079fe74f6b96d887c245664fbd8cf676c92f20e5"
     git_file             = "terraform/aws/rds.tf"

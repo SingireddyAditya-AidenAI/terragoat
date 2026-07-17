@@ -15,7 +15,8 @@ resource "aws_db_instance" "default" {
   password                = var.password
   apply_immediately       = true
   multi_az                = false
-  backup_retention_period = 0
+  # Keep automated backups for a reasonable period to support recovery and forensics
+  backup_retention_period = 7
   storage_encrypted       = false
   skip_final_snapshot     = true
   monitoring_interval     = 0
@@ -117,6 +118,8 @@ resource "aws_db_subnet_group" "default" {
 resource "aws_security_group" "default" {
   name   = "${local.resource_prefix.value}-rds-sg"
   vpc_id = aws_vpc.web_vpc.id
+  # Description added for auditing and management purposes
+  description = "RDS security group for ${local.resource_prefix.value}"
 
   tags = merge({
     Name        = "${local.resource_prefix.value}-rds-sg"
@@ -147,7 +150,8 @@ resource "aws_security_group_rule" "egress" {
   from_port         = 0
   to_port           = 0
   protocol          = "-1"
-  cidr_blocks       = ["0.0.0.0/0"]
+  # Restrict egress to the VPC CIDR instead of allowing unrestricted internet access
+  cidr_blocks       = ["${aws_vpc.web_vpc.cidr_block}"]
   security_group_id = "${aws_security_group.default.id}"
 }
 
@@ -398,6 +402,10 @@ sudo chown root:root /var/www/html/index.php
 
 
 EOF
+  # Require IMDSv2 session tokens to improve security when accessing instance metadata
+  metadata_options {
+    http_tokens = "required"
+  }
   tags = merge({
     Name = "${local.resource_prefix.value}-dbapp"
     }, {
@@ -421,4 +429,3 @@ output "db_endpoint" {
   description = "DB Endpoint"
   value       = aws_db_instance.default.endpoint
 }
-

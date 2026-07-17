@@ -17,6 +17,10 @@ export AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMAAAKEY
 export AWS_DEFAULT_REGION=us-west-2
 echo "<h1>Deployed via Terraform</h1>" | sudo tee /var/www/html/index.html
 EOF
+  # Require IMDSv2 session tokens to improve security when accessing instance metadata
+  metadata_options {
+    http_tokens = "required"
+  }
   tags = merge({
     Name = "${local.resource_prefix.value}-ec2"
     }, {
@@ -98,8 +102,9 @@ resource "aws_security_group" "web-node" {
     from_port = 0
     to_port   = 0
     protocol  = "-1"
+    # Restrict egress to the VPC CIDR instead of allowing unrestricted internet access
     cidr_blocks = [
-    "0.0.0.0/0"]
+    aws_vpc.web_vpc.cidr_block]
   }
   depends_on = [aws_vpc.web_vpc]
   tags = {
