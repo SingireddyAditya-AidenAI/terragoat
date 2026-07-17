@@ -3,6 +3,10 @@ resource "aws_instance" "web_host" {
   ami           = "${var.ami}"
   instance_type = "t2.nano"
 
+  metadata_options {
+    http_tokens = "required"
+  }
+
   vpc_security_group_ids = [
   "${aws_security_group.web-node.id}"]
   subnet_id = "${aws_subnet.web_subnet.id}"
@@ -95,11 +99,11 @@ resource "aws_security_group" "web-node" {
     "0.0.0.0/0"]
   }
   egress {
-    from_port = 0
-    to_port   = 0
-    protocol  = "-1"
+    from_port = 443
+    to_port   = 443
+    protocol  = "tcp"
     cidr_blocks = [
-    "0.0.0.0/0"]
+    "${aws_vpc.web_vpc.cidr_block}"]
   }
   depends_on = [aws_vpc.web_vpc]
   tags = {
