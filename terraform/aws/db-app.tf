@@ -16,10 +16,11 @@ resource "aws_db_instance" "default" {
   apply_immediately       = true
   multi_az                = false
   backup_retention_period = 0
-  storage_encrypted       = false
+  storage_encrypted       = true
+  kms_key_id              = aws_kms_key.logs_key.arn
   skip_final_snapshot     = true
   monitoring_interval     = 0
-  publicly_accessible     = true
+  publicly_accessible     = false
 
   tags = merge({
     Name        = "${local.resource_prefix.value}-rds"
@@ -421,4 +422,3 @@ output "db_endpoint" {
   description = "DB Endpoint"
   value       = aws_db_instance.default.endpoint
 }
-

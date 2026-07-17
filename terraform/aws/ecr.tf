@@ -1,6 +1,10 @@
-resource aws_ecr_repository "repository" {
+resource "aws_ecr_repository" "repository" {
   name                 = "${local.resource_prefix.value}-repository"
-  image_tag_mutability = "MUTABLE"
+  image_tag_mutability = "IMMUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
 
 
   tags = merge({
