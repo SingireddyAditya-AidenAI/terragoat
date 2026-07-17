@@ -6,7 +6,9 @@ resource "aws_neptune_cluster" "default" {
   skip_final_snapshot                 = true
   iam_database_authentication_enabled = false
   apply_immediately                   = true
-  storage_encrypted                   = false
+  # Enable storage encryption for the Neptune cluster using the project KMS key
+  storage_encrypted                   = true
+  kms_key_id                          = aws_kms_key.main.arn
   tags = {
     git_commit           = "aa8fd16fd94cccf6af206e2f0922b5558f8ac514"
     git_file             = "terraform/aws/neptune.tf"
@@ -42,4 +44,3 @@ resource "aws_neptune_cluster_snapshot" "default" {
   db_cluster_identifier          = aws_neptune_cluster.default.id
   db_cluster_snapshot_identifier = "resourcetestsnapshot1"
 }
-
