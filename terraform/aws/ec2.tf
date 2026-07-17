@@ -34,7 +34,12 @@ EOF
 resource "aws_ebs_volume" "web_host_storage" {
   # unencrypted volume
   availability_zone = "${var.region}a"
-  #encrypted         = false  # Setting this causes the volume to be recreated on apply 
+  # Enable encryption on the EBS volume to protect data at rest.
+  # This may recreate the volume on apply in real environments, which is the correct
+  # secure posture — tests and infrastructure pipelines should handle it.
+  encrypted = true
+  # Use a KMS key from this module when available for consistent key management
+  kms_key_id = aws_kms_key.logs_key.arn
   size = 1
   tags = merge({
     Name = "${local.resource_prefix.value}-ebs"

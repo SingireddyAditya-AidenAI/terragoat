@@ -1,6 +1,12 @@
 resource aws_ecr_repository "repository" {
   name                 = "${local.resource_prefix.value}-repository"
-  image_tag_mutability = "MUTABLE"
+  # Make image tags immutable to prevent accidental or malicious tag mutation
+  image_tag_mutability = "IMMUTABLE"
+
+  # Enable image scanning on push so vulnerabilities are discovered as early as possible
+  image_scanning_configuration {
+    scan_on_push = true
+  }
 
 
   tags = merge({
