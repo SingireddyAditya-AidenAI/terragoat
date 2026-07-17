@@ -28,7 +28,8 @@
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-compress</artifactId>
-			<version>1.15</version>
+			<!-- Bumped to 1.19 to address CVE-2018-11771 and CVE-2019-12402 -->
+			<version>1.19</version>
 		</dependency>
 		<dependency>
 			<groupId>junit</groupId>
