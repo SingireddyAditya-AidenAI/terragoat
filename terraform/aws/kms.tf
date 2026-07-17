@@ -15,6 +15,24 @@ resource "aws_kms_key" "logs_key" {
   }
 }
 
+resource "aws_kms_key" "rds" {
+  description             = "${local.resource_prefix.value}-rds key"
+  deletion_window_in_days = 7
+  enable_key_rotation     = true
+
+  tags = {
+    git_commit           = "add-rds-kms-key"
+    git_file             = "terraform/aws/kms.tf"
+    git_last_modified_at = "2026-07-17"
+    git_last_modified_by = "security-agent"
+  }
+}
+
+resource "aws_kms_alias" "rds_alias" {
+  name          = "alias/${local.resource_prefix.value}-rds-key"
+  target_key_id = "${aws_kms_key.rds.key_id}"
+}
+
 resource "aws_kms_alias" "logs_key_alias" {
   name          = "alias/${local.resource_prefix.value}-logs-bucket-key"
   target_key_id = "${aws_kms_key.logs_key.key_id}"
